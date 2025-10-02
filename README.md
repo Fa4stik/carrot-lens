@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Carrot Lens
 
-## Getting Started
+Приложение для работы с документами и распознавания текста на изображениях, построенное на Next.js с использованием Prisma и HeroUI.
 
-First, run the development server:
+## Требования
+
+- Node.js 20+
+- npm/pnpm/yarn
+- База данных SQLite (создается автоматически)
+
+## Установка
+
+1. Клонируйте репозиторий:
+
+```bash
+git clone <repository-url>
+cd carrot-lens
+```
+
+2. Установите зависимости:
+
+```bash
+npm install
+# или
+pnpm install
+```
+
+3. Создайте файл `.env` в корне проекта:
+
+```env
+DATABASE_URL="file:./dev.db"
+NEXT_PUBLIC_API_URL="http://localhost:3000"
+```
+
+4. Сгенерируйте Prisma клиент и выполните миграции:
+
+```bash
+npm run prisma:generate
+npm run prisma:migrate
+```
+
+## Запуск проекта
+
+### Режим разработки
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Приложение будет доступно по адресу [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Production сборка
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Доступные скрипты
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run dev` - запуск в режиме разработки с Turbopack
+- `npm run build` - создание production сборки
+- `npm run start` - запуск production сборки
+- `npm run lint` - проверка кода линтером
+- `npm run prisma:generate` - генерация Prisma клиента
+- `npm run prisma:migrate` - выполнение миграций базы данных
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Переменные окружения
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `DATABASE_URL` - строка подключения к базе данных SQLite (например: `file:./dev.db`)
+- `NEXT_PUBLIC_API_URL` - URL для API запросов (например: `http://localhost:3000`)
 
-## Deploy on Vercel
+## Структура проекта
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+carrot-lens/
+├── src/
+│   ├── app/              # Next.js App Router
+│   │   ├── api/          # API routes
+│   │   └── view/         # Страницы просмотра
+│   ├── entities/         # Сущности приложения
+│   │   └── Db/           # Конфигурация базы данных
+│   ├── features/         # Фичи приложения
+│   └── shared/           # Общие компоненты и утилиты
+│       ├── api/          # API клиент
+│       └── ui/           # UI компоненты
+├── public/               # Статические файлы
+└── uploads/              # Загруженные файлы
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Технологии
+
+- **Next.js 15** - React фреймворк с App Router
+- **Prisma** - ORM для работы с базой данных
+- **HeroUI** - библиотека UI компонентов
+- **Tailwind CSS** - утилитарный CSS фреймворк
+- **TypeScript** - типизация
+- **pdf2pic** - конвертация PDF в изображения
+- **Sharp** - обработка изображений
+
+## Docker
+
+Для запуска с помощью Docker см. [DOCKER.md](./DOCKER.md)
