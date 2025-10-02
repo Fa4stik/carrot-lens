@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+public/files
+src/entities/Db/model/meta
+src/entities/Db/model/migrations

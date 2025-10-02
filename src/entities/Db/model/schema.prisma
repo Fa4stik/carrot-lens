@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Document {
+  id          String  @id @default(cuid())
+  title       String
+  description String
+  files  File[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model File {
+  id         String   @id @default(cuid())
+  path       String
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  photos     Photo[]
+}
+
+model Photo {
+  id         String   @id @default(cuid())
+  x          Float
+  y          Float
+  width      Float
+  height     Float
+  text       String
+  prob       Float
+  path       String
+  fileId String
+  file   File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}

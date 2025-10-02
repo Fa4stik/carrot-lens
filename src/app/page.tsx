@@ -1,103 +1,216 @@
-import Image from "next/image";
+"use client";
 
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  Select,
+  SelectItem,
+  ModalBody,
+  ModalFooter,
+  Textarea,
+  Checkbox,
+} from "@heroui/react";
+import { Input, Form } from "@heroui/react";
+import { H2, H3 } from "@/shared/ui/Typography";
+import { Button } from "@/shared/ui/Button";
+import Card from "@/shared/ui/Card";
+import { useDisclosure } from "@heroui/react";
+import { ArrowUpOnSquareStackIcon } from "@heroicons/react/24/outline";
+import { useEffect, useState } from "react";
+import { api } from "../shared/api/instance";
+
+const supportedFiles = ["JPG", "JPEG", "TIFF", "PDF"];
+
+type File = {
+  id: string;
+  path: string;
+  documentId: string;
+};
+type Document = {
+  id: string;
+  title: string;
+  description: string;
+  files: File[];
+  createdAt: string;
+  updatedAt: string;
+};
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const { isOpen, onOpen, onOpenChange } = useDisclosure();
+  const [errors, setErrors] = useState<
+    | {
+        title?: string;
+        description?: string;
+        file?: string;
+      }
+    | undefined
+  >();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFolder, setIsFolder] = useState(false);
+  const [documents, setDocuments] = useState<Document[]>([]);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  useEffect(() => {
+    api.get<Document[]>("/getDocs").then((res) => {
+      setDocuments(res.data);
+    });
+  }, []);
+
+  return (
+    <main className="flex gap-10">
+      <div className="p-3 rounded-2xl bg-base-white/10 w-1/4 h-fit">
+        <Button className="mb-3 w-full" size="lg" onPress={onOpen}>
+          Новый документ
+        </Button>
+        <H3>Фильтры</H3>
+        <Select label="Выберите фильтр">
+          <SelectItem>1</SelectItem>
+          <SelectItem>2</SelectItem>
+          <SelectItem>3</SelectItem>
+        </Select>
+      </div>
+      <div className="flex flex-col gap-5 w-full">
+        <div className="flex gap-5 items-center">
+          <Input label="Поиск" variant="bordered" size="lg" />
+          <Button size="lg">Найти</Button>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <div className="flex flex-col gap-5">
+          {documents.map((doc) => (
+            <Card.Document
+              key={doc.id}
+              title={doc.title}
+              desc={doc.description}
+              img={doc.files[0].path}
+              href={`/view/${doc.id}`}
+              onDelete={() => {
+                api.delete(`/deleteDoc/${doc.id}`).then(() => {
+                  setDocuments(documents.filter((d) => d.id !== doc.id));
+                });
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      <Modal isOpen={isOpen} onOpenChange={onOpenChange} placement="top-center">
+        <ModalContent>
+          {(onClose) => (
+            <>
+              <Form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const formData = new FormData(
+                    e.currentTarget as HTMLFormElement
+                  );
+                  const files = formData.getAll("file") as unknown as File[];
+                  const filteredFiles = files.filter(
+                    (file: File) =>
+                      file.size > 0 &&
+                      supportedFiles.some((ext) =>
+                        file.name
+                          .toLowerCase()
+                          .endsWith(`.${ext.toLowerCase()}`)
+                      )
+                  );
+
+                  if (filteredFiles.length === 0) {
+                    setErrors({
+                      file: "Необходимо выбрать хотя бы один файл",
+                    });
+                    return;
+                  }
+
+                  setErrors(undefined);
+                  setIsLoading(true);
+
+                  api
+                    .post("/createDoc", formData)
+                    .then((res) => {
+                      console.log(res.data);
+                      onOpenChange();
+                      setDocuments([...documents, res.data]);
+                    })
+                    .catch((err) => setErrors(err.error))
+                    .finally(() => {
+                      setIsLoading(false);
+                    });
+                }}
+                validationErrors={errors}
+              >
+                <ModalHeader>
+                  <H2>Создание документа</H2>
+                </ModalHeader>
+                <ModalBody className="w-full">
+                  <Input
+                    label="Название документа"
+                    variant="bordered"
+                    name="title"
+                    isRequired
+                    errorMessage="Название документа не может быть пустым"
+                  />
+                  <Textarea
+                    label="Описание документа"
+                    variant="bordered"
+                    rows={3}
+                    name="description"
+                    isRequired
+                    errorMessage="Описание документа не может быть пустым"
+                  />
+                  <Checkbox
+                    defaultSelected={isFolder}
+                    size="md"
+                    onValueChange={setIsFolder}
+                  >
+                    Загрузить папку
+                  </Checkbox>
+                  <label
+                    htmlFor="file"
+                    className="h-40 w-full select-none p-5 rounded-2xl border border-base-white/20 hover:border-base-white/50 flex flex-col items-center justify-center gap-3"
+                  >
+                    <ArrowUpOnSquareStackIcon className="size-10" />
+                    <input
+                      id="file"
+                      type="file"
+                      name="file"
+                      accept={supportedFiles
+                        .map((file) => `.${file.toLowerCase()}`)
+                        .join(", ")}
+                      hidden
+                      multiple
+                      {...(isFolder
+                        ? {
+                            webkitdirectory: "true",
+                            directory: "true",
+                          }
+                        : {})}
+                    />
+                    <p className="text-sm text-center">
+                      Выберите {isFolder ? "папку" : "файлы"} (
+                      {supportedFiles
+                        .map((file) => `.${file.toLowerCase()}`)
+                        .join(", ")}
+                      )
+                    </p>
+                  </label>
+                  {errors?.file && (
+                    <p className="text-sm text-red-500">{errors.file}</p>
+                  )}
+                </ModalBody>
+                <ModalFooter>
+                  <Button
+                    onPress={onClose}
+                    color="danger"
+                    isDisabled={isLoading}
+                  >
+                    Отмена
+                  </Button>
+                  <Button type="submit" isLoading={isLoading}>
+                    {isLoading ? "Загрузка..." : "Создать"}
+                  </Button>
+                </ModalFooter>
+              </Form>
+            </>
+          )}
+        </ModalContent>
+      </Modal>
+    </main>
   );
 }

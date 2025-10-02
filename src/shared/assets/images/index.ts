@@ -1,0 +1,1 @@
+export { default as MockDoc } from "./image.png";
