@@ -10,9 +10,11 @@ import {
   ModalFooter,
   Textarea,
   Checkbox,
+  Listbox,
+  ListboxItem,
 } from "@heroui/react";
 import { Input, Form } from "@heroui/react";
-import { H2, H3 } from "@/shared/ui/Typography";
+import { H2, H3, P } from "@/shared/ui/Typography";
 import { Button } from "@/shared/ui/Button";
 import Card from "@/shared/ui/Card";
 import { useDisclosure } from "@heroui/react";
@@ -22,7 +24,7 @@ import { api } from "../shared/api/instance";
 
 const supportedFiles = ["JPG", "JPEG", "TIFF", "PDF"];
 
-type File = {
+type DocumentFile = {
   id: string;
   path: string;
   documentId: string;
@@ -31,7 +33,7 @@ type Document = {
   id: string;
   title: string;
   description: string;
-  files: File[];
+  files: DocumentFile[];
   createdAt: string;
   updatedAt: string;
 };
@@ -48,10 +50,17 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [isFolder, setIsFolder] = useState(false);
   const [documents, setDocuments] = useState<Document[]>([]);
+  const [searchType, setSearchType] = useState<"title" | "description">(
+    "title"
+  );
+  const [searchValue, setSearchValue] = useState("");
+  const [searchResults, setSearchResults] = useState<Document[]>([]);
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
 
   useEffect(() => {
     api.get<Document[]>("/getDocs").then((res) => {
       setDocuments(res.data);
+      setSearchResults(res.data);
     });
   }, []);
 
@@ -61,33 +70,82 @@ export default function Home() {
         <Button className="mb-3 w-full" size="lg" onPress={onOpen}>
           Новый документ
         </Button>
-        <H3>Фильтры</H3>
-        <Select label="Выберите фильтр">
-          <SelectItem>1</SelectItem>
-          <SelectItem>2</SelectItem>
-          <SelectItem>3</SelectItem>
+        <H3>Тип поиска</H3>
+        <Select
+          label="Выберите фильтр"
+          className="mt-3"
+          value={searchType}
+          items={[
+            {
+              key: "title",
+              label: "Название",
+              value: "title",
+            },
+            {
+              key: "description",
+              label: "Описание",
+              value: "description",
+            },
+          ]}
+          defaultSelectedKeys={["title"]}
+          onSelectionChange={(e) => {
+            setSearchType(e.currentKey as "title" | "description");
+          }}
+        >
+          {(item) => <SelectItem key={item.key}>{item.label}</SelectItem>}
         </Select>
       </div>
       <div className="flex flex-col gap-5 w-full">
         <div className="flex gap-5 items-center">
-          <Input label="Поиск" variant="bordered" size="lg" />
-          <Button size="lg">Найти</Button>
+          <Input
+            label="Поиск"
+            variant="bordered"
+            size="lg"
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+          />
+          <Button
+            size="lg"
+            onPress={() => {
+              if (searchType === "title") {
+                setSearchResults(
+                  documents.filter((doc) =>
+                    doc.title.toLowerCase().includes(searchValue.toLowerCase())
+                  )
+                );
+                return;
+              }
+              setSearchResults(
+                documents.filter((doc) =>
+                  doc.description
+                    .toLowerCase()
+                    .includes(searchValue.toLowerCase())
+                )
+              );
+            }}
+          >
+            Найти
+          </Button>
         </div>
         <div className="flex flex-col gap-5">
-          {documents.map((doc) => (
-            <Card.Document
-              key={doc.id}
-              title={doc.title}
-              desc={doc.description}
-              img={doc.files[0].path}
-              href={`/view/${doc.id}`}
-              onDelete={() => {
-                api.delete(`/deleteDoc/${doc.id}`).then(() => {
-                  setDocuments(documents.filter((d) => d.id !== doc.id));
-                });
-              }}
-            />
-          ))}
+          {searchResults.length > 0 ? (
+            searchResults.map((doc) => (
+              <Card.Document
+                key={doc.id}
+                title={doc.title}
+                desc={doc.description}
+                img={doc.files[0].path}
+                href={`/view/${doc.id}`}
+                onDelete={() => {
+                  api.delete(`/deleteDoc/${doc.id}`).then(() => {
+                    setDocuments(documents.filter((d) => d.id !== doc.id));
+                  });
+                }}
+              />
+            ))
+          ) : (
+            <H2>Ничего не найдено</H2>
+          )}
         </div>
       </div>
       <Modal isOpen={isOpen} onOpenChange={onOpenChange} placement="top-center">
@@ -100,9 +158,9 @@ export default function Home() {
                   const formData = new FormData(
                     e.currentTarget as HTMLFormElement
                   );
-                  const files = formData.getAll("file") as unknown as File[];
+                  const files = formData.getAll("file") as File[];
                   const filteredFiles = files.filter(
-                    (file: File) =>
+                    (file) =>
                       file.size > 0 &&
                       supportedFiles.some((ext) =>
                         file.name
@@ -170,6 +228,19 @@ export default function Home() {
                       id="file"
                       type="file"
                       name="file"
+                      onChange={(e) => {
+                        const files = e.target.files;
+                        const filteredFiles = Array.from(files ?? []).filter(
+                          (file) =>
+                            file.size > 0 &&
+                            supportedFiles.some((ext) =>
+                              file.name
+                                .toLowerCase()
+                                .endsWith(`.${ext.toLowerCase()}`)
+                            )
+                        );
+                        setUploadedFiles(filteredFiles);
+                      }}
                       accept={supportedFiles
                         .map((file) => `.${file.toLowerCase()}`)
                         .join(", ")}
@@ -187,16 +258,35 @@ export default function Home() {
                       {supportedFiles
                         .map((file) => `.${file.toLowerCase()}`)
                         .join(", ")}
-                      )
+                      ).{" "}
+                      {uploadedFiles.length > 0 &&
+                        "Загруженные файлы будут заменены"}
                     </p>
                   </label>
+                  {uploadedFiles.length > 0 && (
+                    <Listbox
+                      isVirtualized
+                      label={"Выберите файлы"}
+                      virtualization={{
+                        maxListboxHeight: 150,
+                        itemHeight: 40,
+                      }}
+                    >
+                      {uploadedFiles.map((file) => (
+                        <ListboxItem key={file.name}>{file.name}</ListboxItem>
+                      ))}
+                    </Listbox>
+                  )}
                   {errors?.file && (
                     <p className="text-sm text-red-500">{errors.file}</p>
                   )}
                 </ModalBody>
                 <ModalFooter>
                   <Button
-                    onPress={onClose}
+                    onPress={() => {
+                      setUploadedFiles([]);
+                      onClose();
+                    }}
                     color="danger"
                     isDisabled={isLoading}
                   >

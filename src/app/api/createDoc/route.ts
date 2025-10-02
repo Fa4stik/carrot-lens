@@ -129,9 +129,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Добавляем мок-данные для распознанных областей на каждом изображении
     const mockPhotos = document.files.flatMap((file, fileIndex) => {
-      // Для каждого файла создаём 2-3 мок-области с "распознанным" текстом
       return [
         {
           fileId: file.id,
@@ -140,7 +138,7 @@ export async function POST(req: NextRequest) {
           width: 200,
           height: 40,
           text: `Распознанный текст ${fileIndex + 1}.1`,
-          prob: 0.95,
+          prob: 0.2,
           path: file.path,
         },
         {
@@ -150,7 +148,7 @@ export async function POST(req: NextRequest) {
           width: 250,
           height: 50,
           text: `Распознанный текст ${fileIndex + 1}.2`,
-          prob: 0.92,
+          prob: 0.5,
           path: file.path,
         },
         {
@@ -166,7 +164,6 @@ export async function POST(req: NextRequest) {
       ];
     });
 
-    // Создаём все мок-данные Photo одним запросом
     await prisma.photo.createMany({
       data: mockPhotos,
     });

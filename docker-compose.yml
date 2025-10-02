@@ -12,7 +12,7 @@ services:
       - NEXT_PUBLIC_API_URL=http://localhost:3000
     volumes:
       # Том для базы данных
-      - ./data:/app/data
+      - ./db:/app/src/entities/Db/model/meta
       # Том для загруженных файлов
-      - ./uploads:/app/uploads
+      - ./uploads:/app/public/files
     restart: unless-stopped
